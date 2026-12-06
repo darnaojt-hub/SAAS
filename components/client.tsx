@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, Moon, Printer, Sun } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Toaster as Sonner, toast } from "sonner";
 import { buttonClass } from "@/components/ui";
@@ -84,19 +84,22 @@ export function PrintButton({ label = "Print", auto = false }: { label?: string;
 /** Shows a toast for ?toast=… after a redirect, then removes the param. */
 export function FlashToast({ messages }: { messages: Record<string, string> }) {
   const sp = useSearchParams();
-  const router = useRouter();
+  const pathname = usePathname();
+  const key = sp.get("toast");
+  const denied = sp.get("denied");
   useEffect(() => {
-    const key = sp.get("toast");
-    const denied = sp.get("denied");
+    if (!key && !denied) return;
     if (denied) toast.error("You don't have access to that page.");
     if (key && messages[key]) toast.success(messages[key]);
-    if (key || denied) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("toast");
-      url.searchParams.delete("denied");
-      router.replace(url.pathname + (url.search ? url.search : ""), { scroll: false });
-    }
-  }, [sp, router, messages]);
+    // Use the router's pathname (not window.location, which can still be the previous
+    // page mid-navigation) and replaceState, so the cleanup can never undo a navigation.
+    const next = new URLSearchParams(sp.toString());
+    next.delete("toast");
+    next.delete("denied");
+    const qs = next.toString();
+    window.history.replaceState(null, "", `${pathname}${qs ? `?${qs}` : ""}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, denied, pathname]);
   return null;
 }
 
