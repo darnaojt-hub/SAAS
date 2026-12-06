@@ -76,6 +76,20 @@ Items marked "Soon" on the pricing page correspond to this table.
 `npm run db:migrate` with `SELF_TEST=true` (or `node scripts/selftest.mjs`) runs a database self-test that proves cross-tenant reads, writes and
 privilege escalations are blocked and that balances, refunds and ticket numbering compute correctly. Everything runs in a rolled-back transaction.
 
+## Testing
+
+| Suite | Command | What it proves | Last result |
+| --- | --- | --- | --- |
+| Database self-test | `SELF_TEST=true npm run db:migrate` or `npm test` | RLS blocks cross-tenant reads/writes/updates, the app role can't touch subscriptions, suspension or password hashes, composite FKs, balance math (deposit/payment/refund/final cost/cancelled), ticket numbering, lapsed trials, duplicate GCash references | 19/19 on the production database |
+| End-to-end (browser) | `BASE=… DATABASE_URL=… ADMIN_SETUP_CODE=… npm run test:e2e` | Two real shops in Chromium: onboarding, repairs, duplicate customers, status history, overpayment guard, public approval, tracking-page privacy, printing, search/Kanban/CSV, dashboard figures, cross-shop URL and forged-form attacks, expired plans, plan limits, technician scoping, admin bootstrap, GCash approval flow, suspension, demo, mobile nav | 24/24 against a disposable Railway fork |
+
+The e2e suite needs a **disposable** database: it creates and modifies shops, plans and settings.
+
+## Known limitations
+- No route-level skeleton screens: a dashboard `loading.tsx` made roughly half of client navigations stall in Next.js 15.5, so it was removed. Buttons and forms still show pending states.
+- Rate limiting is in-memory (fine for one instance; use Redis/Postgres before scaling out).
+- Email sending is implemented but untested until `RESEND_API_KEY` is configured.
+
 ## Getting started (local)
 
 Requirements: Node 20+, PostgreSQL 15+.
