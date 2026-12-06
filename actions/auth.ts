@@ -41,7 +41,7 @@ export const registerAction = safeAction(async (_prev: ActionState, fd: FormData
   await audit(db, { businessId: null, actorId: user.id, action: "auth.register", entityType: "user", entityId: user.id });
   if (!verified) await sendVerificationEmail(user.id, v.email, v.full_name);
   await createSession(user.id);
-  redirect(verified ? "/onboarding" : "/verify-email?sent=1");
+  return { redirect: verified ? "/onboarding" : "/verify-email?sent=1" };
 });
 
 export const loginAction = safeAction(async (_prev: ActionState, fd: FormData) => {
@@ -60,7 +60,7 @@ export const loginAction = safeAction(async (_prev: ActionState, fd: FormData) =
   if (!u || !ok) throw new AppError("Incorrect email or password.");
   if (!u.is_active) throw new AppError("This account is deactivated. Please contact your shop owner.");
   await createSession(u.id);
-  redirect(safeNext(o.next));
+  return { redirect: safeNext(o.next) };
 });
 
 export async function logoutAction() {
@@ -104,7 +104,7 @@ export const resetPasswordAction = safeAction(async (_prev: ActionState, fd: For
   await db.q(`delete from sessions where user_id = $1`, [userId]);
   await audit(db, { businessId: null, actorId: userId, action: "auth.password_reset", entityType: "user", entityId: userId });
   await createSession(userId);
-  redirect("/dashboard?toast=password");
+  return { redirect: "/dashboard?toast=password" };
 });
 
 export const changePasswordAction = safeAction(async (_prev: ActionState, fd: FormData) => {
@@ -141,5 +141,5 @@ export const claimSuperAdminAction = safeAction(async (_prev: ActionState, fd: F
   if (existing) throw new AppError("A platform administrator already exists.");
   await db.q(`update users set platform_role = 'super_admin' where id = $1`, [user.id]);
   await audit(db, { businessId: null, actorId: user.id, action: "admin.bootstrap", entityType: "user", entityId: user.id });
-  redirect("/admin");
+  return { redirect: "/admin" };
 });

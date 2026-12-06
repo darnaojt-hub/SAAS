@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useActionState, type ReactNode, type InputHTMLAttributes, type TextareaHTMLAttributes, type SelectHTMLAttributes } from "react";
+import { createContext, useContext, useEffect, useRef, useActionState, useTransition, type ReactNode, type InputHTMLAttributes, type TextareaHTMLAttributes, type SelectHTMLAttributes } from "react";
+import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 import type { ActionState } from "@/lib/action";
@@ -10,6 +11,7 @@ import { buttonClass, type ButtonSize, type ButtonVariant } from "@/components/u
 type FormAction = (prev: ActionState, fd: FormData) => Promise<ActionState>;
 
 const Ctx = createContext<ActionState>({ ok: false });
+const NavCtx = createContext(false);
 
 export function Form({
   action,
@@ -28,9 +30,16 @@ export function Form({
 }) {
   const [state, formAction] = useActionState(action, { ok: false } as ActionState);
   const ref = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+  const [navigating, startNav] = useTransition();
 
   useEffect(() => {
     if (!state.ts) return;
+    if (state.ok && state.redirect && state.redirect.startsWith("/")) {
+      const to = state.redirect;
+      startNav(() => router.push(to));
+      return;
+    }
     if (state.ok) {
       if (state.message && successToast) toast.success(state.message);
       if (resetOnSuccess) ref.current?.reset();
@@ -43,9 +52,11 @@ export function Form({
 
   return (
     <Ctx.Provider value={state}>
-      <form ref={ref} action={formAction} className={className} noValidate>
-        {children}
-      </form>
+      <NavCtx.Provider value={navigating || Boolean(state.ok && state.redirect)}>
+        <form ref={ref} action={formAction} className={className} noValidate>
+          {children}
+        </form>
+      </NavCtx.Provider>
     </Ctx.Provider>
   );
 }
@@ -215,7 +226,9 @@ export function SubmitButton({
   value?: string;
   disabled?: boolean;
 }) {
-  const { pending } = useFormStatus();
+  const { pending: submitting } = useFormStatus();
+  const navigating = useContext(NavCtx);
+  const pending = submitting || navigating;
   return (
     <button
       type="submit"

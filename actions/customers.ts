@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError, safeAction, type ActionState } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import type { Db } from "@/lib/db";
@@ -38,7 +37,7 @@ export const createCustomerAction = safeAction(async (_prev: ActionState, fd: Fo
     await audit(d, { businessId: ctx.businessId, actorId: ctx.user.id, action: "customer.created", entityType: "customer", entityId: c!.id });
     return c!.id;
   });
-  redirect(o.then === "repair" ? `/dashboard/repairs/new?customer=${id}` : `/dashboard/customers/${id}?toast=customer`);
+  return { redirect: o.then === "repair" ? `/dashboard/repairs/new?customer=${id}` : `/dashboard/customers/${id}?toast=customer` };
 });
 
 export const updateCustomerAction = safeAction(async (id: string, _prev: ActionState, fd: FormData) => {
@@ -56,7 +55,7 @@ export const updateCustomerAction = safeAction(async (id: string, _prev: ActionS
     if (!r) throw new AppError("Customer not found.");
     await audit(d, { businessId: ctx.businessId, actorId: ctx.user.id, action: "customer.updated", entityType: "customer", entityId: id });
   });
-  redirect(`/dashboard/customers/${id}?toast=customer`);
+  return { redirect: `/dashboard/customers/${id}?toast=customer` };
 });
 
 export const archiveCustomerAction = safeAction(async (_prev: ActionState, fd: FormData) => {

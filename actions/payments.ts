@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError, safeAction, type ActionState } from "@/lib/action";
 import { audit } from "@/lib/audit";
 import { PAYMENT_KIND_LABEL } from "@/lib/constants";
@@ -49,7 +48,7 @@ export const recordPaymentAction = safeAction(async (_prev: ActionState, fd: For
     });
   });
 
-  if (o.redirect_to === "transactions") redirect("/dashboard/transactions?toast=payment");
+  if (o.redirect_to === "transactions") return { redirect: "/dashboard/transactions?toast=payment" };
   revalidatePath("/dashboard", "layout");
   return { message: `${PAYMENT_KIND_LABEL[v.kind]} of ${peso(v.amount)} recorded.` };
 });

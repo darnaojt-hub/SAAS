@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { AppError, safeAction, type ActionState } from "@/lib/action";
 import { trackingToken } from "@/lib/auth";
 import { audit } from "@/lib/audit";
@@ -177,7 +176,7 @@ export const createRepairAction = safeAction(async (_prev: ActionState, fd: Form
     trackingUrl: await trackingUrl(created.tracking_token),
   });
 
-  redirect(`/dashboard/repairs/${created.id}?toast=created`);
+  return { redirect: `/dashboard/repairs/${created.id}?toast=created` };
 });
 
 export const updateRepairAction = safeAction(async (id: string, _prev: ActionState, fd: FormData) => {
@@ -211,7 +210,7 @@ export const updateRepairAction = safeAction(async (id: string, _prev: ActionSta
     }
     await audit(d, { businessId: ctx.businessId, actorId: ctx.user.id, action: "repair.updated", entityType: "repair_order", entityId: id });
   });
-  redirect(`/dashboard/repairs/${id}?toast=saved`);
+  return { redirect: `/dashboard/repairs/${id}?toast=saved` };
 });
 
 // ---------------------------------------------------------------------------

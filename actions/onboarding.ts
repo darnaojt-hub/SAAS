@@ -51,5 +51,5 @@ export const createBusinessAction = safeAction(async (_prev: ActionState, fd: Fo
     await audit(d, { businessId: b.id, actorId: user.id, action: "business.created", entityType: "business", entityId: b.id, details: { slug: v.slug } });
   });
 
-  redirect("/dashboard?toast=welcome");
+  return { redirect: "/dashboard?toast=welcome" };
 });

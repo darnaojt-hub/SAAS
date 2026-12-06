@@ -8,6 +8,8 @@ export type ActionState = {
   /** Changes on every response so client effects (toasts) re-run. */
   ts?: number;
   data?: Record<string, string | number | boolean | null>;
+  /** In-app path the form navigates to on success (client-side; avoids action redirects). */
+  redirect?: string;
 };
 
 export const initialState: ActionState = { ok: false };
