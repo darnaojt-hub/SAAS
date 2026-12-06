@@ -163,7 +163,7 @@ export default async function TrackPage({ params }: { params: Promise<{ token: s
               {TRACK_STEPS.map((s, i) => {
                 const done = i <= stepIdx;
                 return (
-                  <li key={s.key} className="flex flex-col items-center gap-1.5 text-center">
+                  <li key={s.key} aria-current={i === stepIdx ? "step" : undefined} className="flex flex-col items-center gap-1.5 text-center">
                     <span className={cn("h-1.5 w-full rounded-full", done ? "bg-accent" : "bg-border")} />
                     <span className={cn("text-[10.5px] leading-tight", done ? "text-fg" : "text-muted")}>{s.label}</span>
                   </li>
@@ -210,8 +210,8 @@ export default async function TrackPage({ params }: { params: Promise<{ token: s
           <p className="text-sm font-semibold text-fg">Payment summary</p>
           <dl className="mt-3 space-y-2 text-[13px]">
             <div className="flex justify-between">
-              <dt className="text-muted">Approved repair cost</dt>
-              <dd className="num text-fg">{approvedCost !== null ? peso(approvedCost) : t.estimated_cost !== null ? `${peso(t.estimated_cost)} (estimate)` : "To be advised"}</dd>
+              <dt className="text-muted">{approvedCost !== null ? "Approved repair cost" : "Estimated repair cost"}</dt>
+              <dd className="num text-fg">{approvedCost !== null ? peso(approvedCost) : t.estimated_cost !== null ? peso(t.estimated_cost) : "To be advised"}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">Amount paid</dt>
