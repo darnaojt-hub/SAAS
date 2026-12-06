@@ -14,7 +14,8 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed-demo": "SEED_DEMO=true node scripts/migrate.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "node scripts/selftest.mjs"
+    "test": "node scripts/selftest.mjs",
+    "test:e2e": "node tests/e2e.mjs"
   },
   "dependencies": {
     "@types/node": "^22.10.2",
