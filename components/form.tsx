@@ -237,6 +237,21 @@ export function SubmitButton({
       disabled={pending || disabled}
       aria-busy={pending}
       className={buttonClass(variant, size, className)}
+      onClick={(e) => {
+        // React's client-side form actions don't reliably include the clicked button's
+        // name/value, so mirror it into a hidden field that is always submitted.
+        const form = e.currentTarget.form;
+        if (!name || !form) return;
+        let field = form.querySelector<HTMLInputElement>(`input[type="hidden"][data-submitter="${name}"]`);
+        if (!field) {
+          field = document.createElement("input");
+          field.type = "hidden";
+          field.name = name;
+          field.dataset.submitter = name;
+          form.appendChild(field);
+        }
+        field.value = value ?? "";
+      }}
     >
       {pending ? (
         <>

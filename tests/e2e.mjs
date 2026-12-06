@@ -131,6 +131,7 @@ await step("Customer approves estimate on public tracking page (no login)", asyn
   trackUrl = await A.locator("p.font-mono", { hasText: "/track/" }).innerText();
   const token = trackUrl.split("/track/")[1];
   await P.goto(`${BASE}/track/${token}`);
+  await P.waitForLoadState("networkidle");
   const before = await P.locator("main").innerText();
   assert(before.includes("Your approval is needed") && before.includes("₱2,500.00"), "approval card missing");
   assert(!before.includes("000 1111") && !before.includes("0001111") && !before.includes("Carlo"), "tracking page leaked customer details");
@@ -212,6 +213,16 @@ await step("Shop B cannot record a payment against Shop A's repair (forged form)
   await B.waitForFunction(() => document.body.innerText.includes("Repair order not found"));
   const n = (await db.query(`select count(*)::int n from payments where repair_order_id = $1 and amount = 100`, [repairA1])).rows[0].n;
   assert(n === 0, "forged payment was saved");
+});
+
+await step("'Save & create repair' opens a new repair for that customer", async () => {
+  await B.goto(`${BASE}/dashboard/customers/new`);
+  await B.waitForLoadState("networkidle");
+  await B.fill("#f-full_name", "Gina G");
+  await B.fill("#f-phone", "0918 666 7777");
+  await B.getByRole("button", { name: "Save & create repair" }).click();
+  await B.waitForURL(/\/dashboard\/repairs\/new\?customer=/);
+  assert((await B.locator("main").innerText()).includes("Gina G"), "customer not preselected");
 });
 
 await step("Expired subscription blocks new records server-side", async () => {
@@ -299,6 +310,7 @@ await step("GCash payment is only activated after admin approval", async () => {
   const before = (await db.query(`select status from subscriptions where business_id = (select id from businesses where slug = 'bravo-hub')`)).rows[0].status;
   assert(before === "trialing", "plan activated before verification");
   await A.goto(`${BASE}/admin/payments`);
+  await A.waitForLoadState("networkidle");
   await A.getByRole("button", { name: "Approve", exact: true }).first().click();
   await A.waitForFunction(() => document.body.innerText.includes("Nothing to verify"));
   const s = (await db.query(`select s.status, p.code, s.current_period_end > now() + interval '25 days' as ok from subscriptions s join subscription_plans p on p.id = s.plan_id where s.business_id = (select id from businesses where slug = 'bravo-hub')`)).rows[0];
