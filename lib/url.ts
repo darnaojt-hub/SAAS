@@ -12,3 +12,8 @@ export async function baseUrl(): Promise<string> {
 export async function trackingUrl(token: string): Promise<string> {
   return `${await baseUrl()}/track/${token}`;
 }
+
+/** Absolute URL on the public origin (never the server's bind address). */
+export async function absoluteUrl(path: string): Promise<URL> {
+  return new URL(path, `${await baseUrl()}/`);
+}

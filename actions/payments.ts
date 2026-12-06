@@ -49,8 +49,8 @@ export const recordPaymentAction = safeAction(async (_prev: ActionState, fd: For
     });
   });
 
-  revalidatePath("/dashboard", "layout");
   if (o.redirect_to === "transactions") redirect("/dashboard/transactions?toast=payment");
+  revalidatePath("/dashboard", "layout");
   return { message: `${PAYMENT_KIND_LABEL[v.kind]} of ${peso(v.amount)} recorded.` };
 });
 

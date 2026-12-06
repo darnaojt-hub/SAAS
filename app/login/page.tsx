@@ -25,9 +25,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             Start a free trial
           </Link>
           <span className="mx-2">·</span>
-          <Link href="/demo" className="font-medium text-fg hover:underline">
+          <a href="/demo" className="font-medium text-fg hover:underline">
             View demo
-          </Link>
+          </a>
         </>
       }
     >

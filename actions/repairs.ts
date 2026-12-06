@@ -177,7 +177,6 @@ export const createRepairAction = safeAction(async (_prev: ActionState, fd: Form
     trackingUrl: await trackingUrl(created.tracking_token),
   });
 
-  revalidatePath("/dashboard", "layout");
   redirect(`/dashboard/repairs/${created.id}?toast=created`);
 });
 
@@ -212,7 +211,6 @@ export const updateRepairAction = safeAction(async (id: string, _prev: ActionSta
     }
     await audit(d, { businessId: ctx.businessId, actorId: ctx.user.id, action: "repair.updated", entityType: "repair_order", entityId: id });
   });
-  revalidatePath("/dashboard", "layout");
   redirect(`/dashboard/repairs/${id}?toast=saved`);
 });
 

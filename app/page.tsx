@@ -16,7 +16,7 @@ import Link from "next/link";
 import { LandingPreview } from "@/components/landing-preview";
 import { Logo } from "@/components/logo";
 import { PricingTable } from "@/components/pricing";
-import { LinkButton } from "@/components/ui";
+import { LinkButton, buttonClass } from "@/components/ui";
 import { ThemeToggle } from "@/components/client";
 import { PLAN_FEATURE_ROWS, getPlans, getSystemSettings } from "@/lib/plans";
 
@@ -158,9 +158,9 @@ export default async function LandingPage() {
               <LinkButton href="/register" size="lg" className="w-full sm:w-auto">
                 Start Free Trial <ArrowRight />
               </LinkButton>
-              <LinkButton href="/demo" variant="outline" size="lg" className="w-full sm:w-auto">
+              <a href="/demo" className={buttonClass("outline", "lg", "w-full sm:w-auto")}>
                 View Live Demo
-              </LinkButton>
+              </a>
             </div>
             <p className="mt-4 text-xs text-muted">14-day free trial · No credit card required · Built for shops in the Philippines</p>
           </div>

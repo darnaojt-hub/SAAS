@@ -38,7 +38,6 @@ export const createCustomerAction = safeAction(async (_prev: ActionState, fd: Fo
     await audit(d, { businessId: ctx.businessId, actorId: ctx.user.id, action: "customer.created", entityType: "customer", entityId: c!.id });
     return c!.id;
   });
-  revalidatePath("/dashboard/customers");
   redirect(o.then === "repair" ? `/dashboard/repairs/new?customer=${id}` : `/dashboard/customers/${id}?toast=customer`);
 });
 
@@ -57,7 +56,6 @@ export const updateCustomerAction = safeAction(async (id: string, _prev: ActionS
     if (!r) throw new AppError("Customer not found.");
     await audit(d, { businessId: ctx.businessId, actorId: ctx.user.id, action: "customer.updated", entityType: "customer", entityId: id });
   });
-  revalidatePath("/dashboard/customers");
   redirect(`/dashboard/customers/${id}?toast=customer`);
 });
 

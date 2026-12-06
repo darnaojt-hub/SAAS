@@ -85,31 +85,29 @@ export default async function RepairDetailPage({ params }: { params: Promise<{ i
       [id, B],
     );
     if (!order) return null;
-    const [history, notes, payments, approval] = await Promise.all([
-      d.q<{ id: string; from_status: string | null; to_status: string; note: string | null; is_customer_visible: boolean; created_at: Date; actor: string | null }>(
+    const history = await d.q<{ id: string; from_status: string | null; to_status: string; note: string | null; is_customer_visible: boolean; created_at: Date; actor: string | null }>(
         `select h.id, h.from_status, h.to_status, h.note, h.is_customer_visible, h.created_at, u.full_name as actor
            from repair_status_history h left join users u on u.id = h.changed_by
           where h.repair_order_id = $1 order by h.created_at desc`,
         [id],
-      ),
-      d.q<{ id: string; body: string; is_customer_visible: boolean; created_at: Date; author: string | null }>(
+      );
+    const notes = await d.q<{ id: string; body: string; is_customer_visible: boolean; created_at: Date; author: string | null }>(
         `select n.id, n.body, n.is_customer_visible, n.created_at, u.full_name as author
            from repair_notes n left join users u on u.id = n.author_id
           where n.repair_order_id = $1 order by n.created_at desc`,
         [id],
-      ),
-      d.q<{ id: string; kind: PaymentKind; method: PaymentMethod; amount: number; reference: string | null; paid_at: Date; received_by: string | null }>(
+      );
+    const payments = await d.q<{ id: string; kind: PaymentKind; method: PaymentMethod; amount: number; reference: string | null; paid_at: Date; received_by: string | null }>(
         `select p.id, p.kind, p.method, p.amount::float8 as amount, p.reference, p.paid_at, u.full_name as received_by
            from payments p left join users u on u.id = p.received_by
           where p.repair_order_id = $1 order by p.paid_at desc`,
         [id],
-      ),
-      d.one<{ amount: number; description: string | null; status: string; requested_at: Date; responded_at: Date | null }>(
+      );
+    const approval = await d.one<{ amount: number; description: string | null; status: string; requested_at: Date; responded_at: Date | null }>(
         `select amount::float8 as amount, description, status, requested_at, responded_at
            from repair_approvals where repair_order_id = $1 and status <> 'withdrawn' order by requested_at desc limit 1`,
         [id],
-      ),
-    ]);
+      );
     return { order, history, notes, payments, approval };
   });
 
